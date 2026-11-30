@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!--
+  This file holds reusable PIECES (fragments) of HTML that every page shares:
+  the <head>, the sidebar and the flash-message banner. Other templates pull
+  these in with th:replace / th:insert so we don't repeat ourselves.
+-->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} + ' | ShopFlow'">ShopFlow</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}"/>
+</head>
+<body>
+
+<!-- ===================== SIDEBAR ===================== -->
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <div class="brand">
+        <span class="brand-mark">SF</span>
+        <div>
+            <div class="brand-name">ShopFlow</div>
+            <div class="brand-sub">Inventory &amp; Billing</div>
+        </div>
+    </div>
+    <nav class="nav">
+        <a th:href="@{/dashboard}" th:classappend="${active=='dashboard'} ? ' active'">Dashboard</a>
+        <a th:href="@{/products}" th:classappend="${active=='products'} ? ' active'">Products</a>
+        <a th:href="@{/inventory}" th:classappend="${active=='inventory'} ? ' active'">Inventory</a>
+        <a th:href="@{/customers}" th:classappend="${active=='customers'} ? ' active'">Customers</a>
+        <a th:href="@{/billing/new}" th:classappend="${active=='billing'} ? ' active'">New Bill</a>
+        <a th:href="@{/sales}" th:classappend="${active=='sales'} ? ' active'">Sales</a>
+    </nav>
+    <div class="sidebar-footer">OOP Project &middot; Spring Boot</div>
+</aside>
+
+<!-- ===================== FLASH MESSAGES ===================== -->
+<div th:fragment="flash">
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+</body>
+</html>

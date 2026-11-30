@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New Bill')}"></head>
+<body>
+<aside th:replace="~{fragments/layout :: sidebar('billing')}"></aside>
+<main class="main">
+    <div class="topbar">
+        <div>
+            <div class="page-title">Create New Bill</div>
+            <div class="page-sub">Select a customer, add products and generate an invoice</div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <form th:action="@{/billing/create}" method="post">
+        <div class="card" style="margin-bottom:18px;">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Customer *</label>
+                    <select name="customerId" required>
+                        <option value="">-- select customer --</option>
+                        <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name + ' (' + c.phone + ')'}"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>GST Rate (%)</label>
+                    <input type="number" id="gstRate" name="gstRate" step="0.1" min="0" th:value="${defaultGstRate}"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+            <div class="flex-between" style="margin-bottom:14px;">
+                <div class="card-title" style="margin:0;">Products</div>
+                <button type="button" id="addLine" class="btn btn-light btn-sm">+ Add Product</button>
+            </div>
+            <div class="line-row line-head">
+                <div>Product</div><div>Unit Price</div><div>Qty</div><div>Amount</div><div></div>
+            </div>
+            <div id="lineItems"></div>
+        </div>
+
+        <div class="card" style="max-width:380px;margin-left:auto;">
+            <div class="totals" style="width:100%;margin:0;">
+                <div class="row"><span class="muted">Subtotal</span><span id="sumSubtotal">\u20B90.00</span></div>
+                <div class="row"><span class="muted">GST</span><span id="sumGst">\u20B90.00</span></div>
+                <div class="row grand"><span>Total</span><span id="sumTotal">\u20B90.00</span></div>
+            </div>
+            <button class="btn btn-success" type="submit" style="width:100%;justify-content:center;margin-top:14px;">Generate Bill</button>
+        </div>
+    </form>
+
+    <!-- Pass the product list to JavaScript so prices/stock update live. -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        window.PRODUCTS = [[${products}]].map(function (p) {
+            return { id: p.id, name: p.name, price: p.price, stock: p.stock };
+        });
+        /*]]>*/
+    </script>
+    <script th:src="@{/js/app.js}"></script>
+</main>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+<main class="main">
+    <div class="topbar">
+        <div>
+            <div class="page-title">Dashboard</div>
+            <div class="page-sub">Overview of your shop at a glance</div>
+        </div>
+        <a class="btn" th:href="@{/billing/new}">+ New Bill</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-label">Total Products</div>
+            <div class="stat-value" th:text="${totalProducts}">0</div>
+            <div class="stat-foot">Items in catalogue</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Total Stock</div>
+            <div class="stat-value" th:text="${totalStock}">0</div>
+            <div class="stat-foot">Units across all products</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Total Sales</div>
+            <div class="stat-value" th:text="'\u20B9' + ${#numbers.formatDecimal(totalSales,1,2)}">0</div>
+            <div class="stat-foot"><span th:text="${totalBills}">0</span> bills generated</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Customers</div>
+            <div class="stat-value" th:text="${totalCustomers}">0</div>
+            <div class="stat-foot">Registered customers</div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="flex-between">
+                <div class="card-title">Recent Bills</div>
+                <a class="muted" th:href="@{/sales}" style="font-size:13px;font-weight:600;">View all &rarr;</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr><th>Bill No.</th><th>Customer</th><th>Date</th><th class="right">Total</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${recentBills}">
+                        <td><a th:href="@{'/sales/' + ${b.id}}" th:text="${b.billNumber}" style="color:var(--primary);font-weight:600;"></a></td>
+                        <td th:text="${b.customer != null ? b.customer.name : '-'}"></td>
+                        <td class="muted" th:text="${#temporals.format(b.createdAt,'dd MMM, HH:mm')}"></td>
+                        <td class="right" th:text="'\u20B9' + ${#numbers.formatDecimal(b.total,1,2)}"></td>
+                    </tr>
+                    <tr th:if="${recentBills.isEmpty()}"><td colspan="4" class="empty">No bills yet. Create your first bill!</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Low Stock Alerts</div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Product</th><th class="right">Stock</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${lowStockProducts}">
+                        <td th:text="${p.name}"></td>
+                        <td class="right"><span class="badge badge-red" th:text="${p.stock}"></span></td>
+                    </tr>
+                    <tr th:if="${lowStockProducts.isEmpty()}"><td colspan="2" class="empty">All products are well stocked.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

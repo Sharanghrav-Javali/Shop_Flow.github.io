@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inventory')}"></head>
+<body>
+<aside th:replace="~{fragments/layout :: sidebar('inventory')}"></aside>
+<main class="main">
+    <div class="topbar">
+        <div>
+            <div class="page-title">Inventory</div>
+            <div class="page-sub">Track and adjust stock levels</div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="card" th:if="${!lowStock.isEmpty()}" style="border-left:4px solid var(--danger);margin-bottom:18px;">
+        <div class="card-title" style="color:var(--danger);">\u26A0 Low Stock Products (<span th:text="${lowStock.size()}"></span>)</div>
+        <div>
+            <span th:each="p : ${lowStock}" class="badge badge-amber" style="margin:3px 6px 3px 0;">
+                <span th:text="${p.name}"></span> &middot; <span th:text="${p.stock}"></span> left
+            </span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Stock Levels</div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Product</th><th>SKU</th><th class="right">Current Stock</th><th>Status</th><th>Update Stock</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${products}">
+                    <td style="font-weight:600;" th:text="${p.name}"></td>
+                    <td class="muted" th:text="${p.sku}"></td>
+                    <td class="right" th:text="${p.stock}"></td>
+                    <td>
+                        <span th:if="${p.lowStock}" class="badge badge-red">Low</span>
+                        <span th:unless="${p.lowStock}" class="badge badge-green">OK</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/inventory/update}" method="post" style="display:flex;gap:8px;align-items:center;">
+                            <input type="hidden" name="productId" th:value="${p.id}"/>
+                            <input type="number" name="newStock" min="0" th:value="${p.stock}" style="width:100px;"/>
+                            <button class="btn btn-sm" type="submit">Set</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${products.isEmpty()}"><td colspan="5" class="empty">No products yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
